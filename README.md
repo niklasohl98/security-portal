@@ -20,13 +20,19 @@ Der [Dokumentationsindex](docs/README.md) führt zielgruppengerecht zu Einrichtu
 Referenzen, Architektur und Entscheidungen.
 Das [Nutzerhandbuch](docs/user-guide.md) beschreibt Rollen, Seiten und alle Bedienabläufe.
 
-Strategisch wird das Tool zu einer **IAM- und Lizenzmanagementlösung** ausgebaut: zunächst
+Strategisch wird das Tool zu einer **IAM-, Lizenzmanagement- und Security-Übersicht** ausgebaut: zunächst
 verlässliche Bestände und Historie, dann Lizenzkosten/Verträge, Berechtigungsübersicht und
 Prüfprozesse. Diese Funktionen sind geplant. Die Entwicklungsreihenfolge, Abhängigkeiten und
 Abnahmekriterien stehen in [ROADMAP.md](ROADMAP.md), die Grundentscheidung in
 [ADR 0009](docs/adr/0009-iam-und-lizenzmanagement.md). Das ursprüngliche Konzept bleibt unter
 [docs/plan.md](docs/plan.md) erhalten. Aktive Änderungen in Entra/AD sind eine gesonderte spätere
 Entscheidungsoption; der aktuelle Zugriff bleibt lesend.
+
+Ergänzend ist eine Defender-Sicherheitsübersicht für Helpdesk und Kunden-ISBs beauftragt.
+Sie soll relevante Vorfälle und Warnungen je Mandant sichtbar machen und auf Handlungsbedarf
+hinweisen. Kunden-ISBs erhalten direkten Zugang und Benachrichtigungen ausschließlich für ihren
+Mandanten. Die Entwicklung erfolgt parallel zum Lizenzmanagement; die Funktion ist noch nicht
+implementiert. Einzelheiten stehen im Lieferpaket S der [Roadmap](ROADMAP.md).
 
 ## Schnellstart
 

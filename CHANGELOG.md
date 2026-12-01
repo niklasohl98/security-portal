@@ -5,6 +5,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 ## [Unreleased]
 
 ### Dokumentation
+- Roadmap um eine geplante Defender-Sicherheitsübersicht für Helpdesk und Kunden-ISBs ergänzt;
+  Quellenprüfung und Datenqualität vorgesehen. Kunden-ISBs erhalten direkten Zugang und
+  Benachrichtigungen ausschließlich für ihren Mandanten; Entwicklung parallel zu Phase 7.
 - Projektweite Dokumentationsprüfung: vollständiges Nutzerhandbuch, Datenmodell- und
   Audit-Referenz, Entwicklungsleitfaden und umfassendes Betriebshandbuch ergänzt. Automatische
   Prüfungen gleichen zusätzlich alle Webrouten, SQLAlchemy-Tabellen und statischen Audit-Codes mit
