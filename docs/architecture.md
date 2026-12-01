@@ -6,8 +6,14 @@ implementiert** ist, und wird mit jeder Änderung nachgezogen.
 Die geplante Weiterentwicklung zu IAM-Governance und Lizenzmanagement steht in
 [ROADMAP.md](../ROADMAP.md) und [ADR 0009](adr/0009-iam-und-lizenzmanagement.md).
 Sie ändert den hier beschriebenen Implementierungsstand nicht. Niklas hat den einwandfreien
-Livebetrieb am 9. November 2026 bestätigt. HTTPS, SSO und externe Backups sind implementiert,
-bleiben aber bis zur jeweiligen Live-Konfiguration beziehungsweise Zielbereitstellung opt-in.
+Livebetrieb am 9. November 2026 sowie HTTPS und SSO am 11. November 2026 bestätigt. Externe
+Backups sind implementiert, bleiben aber bis zur Bereitstellung eines zweiten Ziels deaktiviert.
+
+Der Datenmodellausbau ist im [Plan für Phase 6.1](phase-6-data-foundation.md) und
+[ADR 0014](adr/0014-stabile-quellenreferenzen-und-bestandshistorie.md) beschrieben. Migration
+`0010` implementiert den additiven Verzeichnis-Namensraum und stabile Quellkontoreferenzen.
+Backfill, AD-Abrufintegration, Zuordnungsbelege, Konfliktansicht und Bestände folgen in getrennten
+Paketen; die bestehende Auswertung nutzt das neue Schema noch nicht.
 
 ```mermaid
 flowchart LR
@@ -80,6 +86,11 @@ sind benannt (Naming Convention), damit SQLite-Batch-Migrationen sie ansprechen 
 (`test_models_and_migrations_are_in_sync`) schlägt fehl, wenn Modell und Migration auseinanderlaufen.
 `identity.key` ist über Läufe hinweg stabil (Ausnahmen hängen daran); Rohdaten-Verweise sind
 `ON DELETE SET NULL`, damit der 90-Tage-Bereinigungsjob (Phase 4/5) Identitäten nicht beschädigt.
+`directory_source` und `source_account` bilden seit Migration `0010` einen dauerhaften,
+mandantengebundenen Quellen-Namensraum. Ein zusammengesetzter Fremdschlüssel verhindert, dass ein
+Quellkonto auf das Verzeichnis eines anderen Mandanten zeigt. Die Tabellen werden noch nicht
+bei erfolgreichen oder teilweisen Entra-Abrufen befüllt und ändern das bisherige Merge-Verhalten
+noch nicht. Alte Läufe und AD-Quellen werden nicht rückwirkend zugeordnet.
 
 ## Migrationen schreiben
 ```bash
@@ -107,7 +118,9 @@ Danach prüfen und eigene Typen (`UTCDateTime`) durch `sa.DateTime(timezone=True
    zeigt; sonst bricht der Abruf ab, damit das Token nie an einen fremden Host geht.
 6. Speichern in einer Transaktion: `entra_account` und `tenant_sku` je Lauf, danach Lauf auf
    `success`/`partial` (mit `account_count`, `warnings`). Schlägt der Abruf fehl, steht der Lauf
-   auf `failed` mit `error` = Fehlerart (+ Status/Code bei Graph), nie mit Meldungstext.
+   auf `failed` mit `error` = Fehlerart (+ Status/Code bei Graph), nie mit Meldungstext. Nicht als
+   UUID lesbare Verzeichnis- oder Konto-IDs erzeugen `partial` mit Warnung
+   `entra_source_references_incomplete`; andere Rohdaten und gültige Referenzen bleiben erhalten.
 7. Eine Sperre je (Mandant, Quelle) verhindert Doppelläufe im Prozess (`SyncBusyError`).
 
 `entra_account.licenses` enthält je SKU `sku_id`, `direct`, `group` und `state` (schlechtester

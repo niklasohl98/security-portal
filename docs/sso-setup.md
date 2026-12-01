@@ -2,8 +2,9 @@
 
 Phase 5.2. Nach Vorgabe von Niklas wird dieselbe App-Registrierung wie für den Mailversand
 verwendet. Alle IDs und Fingerabdrücke in Vorlagen sind Platzhalter; echte Werte werden erst
-beim Deployment eingetragen. SSO ist standardmäßig deaktiviert. HTTPS nach `https-setup.md`
-zuerst einrichten und den lokalen Admin-Notzugang mit geändertem Passwort prüfen.
+in der geschützten Deploymentkonfiguration eingetragen. Niklas hat SSO am 11. November 2026 als
+erledigt bestätigt. Bei Wiederaufbau HTTPS nach `https-setup.md` zuerst einrichten und den lokalen
+Admin-Notzugang mit geändertem Passwort prüfen.
 
 ## 1. App im Softchem-Tenant ergänzen
 
@@ -94,6 +95,27 @@ verfügbar. Die lokale Anmeldung wird nicht automatisch abgeschaltet.
    fremden Weiterleitungsziele; keine Codes/Tokens im Log oder Audit-Log.
 5. Neustart, Logout und ein blockierter Graph-Zugang prüfen; lokalen Admin-Notzugang testen.
 6. `mail-check` ausführen und den unveränderten Mailbericht bei Bedarf kontrollieren.
+
+Fehler erscheinen absichtlich nur als feste Codes im Container-Log:
+
+```bash
+docker compose logs --since=15m app | grep -E 'SSO-Anmeldung|code='
+```
+
+| Code | Bedeutung |
+|---|---|
+| `auth` | Autorisierungsantwort oder Codeaustausch allgemein fehlgeschlagen |
+| `auth_<zahl>` | von Entra gelieferter numerischer AADSTS-Code; Beschreibungstext wird nicht gespeichert |
+| `token` | Nonce oder signiertes ID-Token ungültig |
+| `keys` | Entra-Signaturschlüssel nicht sicher abrufbar |
+| `cache` | nach erfolgreichem Codeaustausch nicht genau ein MSAL-Benutzerkonto im Prozesscache |
+| `refresh` | Zugriffstoken nicht aus dem Prozesscache erneuerbar |
+| `groups` | Graph-Gruppenabfrage fehlgeschlagen oder unvollständig |
+| `group` | Benutzer ist kein Mitglied der konfigurierten Zugangsgruppe |
+| `state` | Browserbindung fehlt, ist abgelaufen oder wurde bereits verwendet |
+
+Logs enthalten keine Tokens, externen Beschreibungstexte oder Kontoinhalte. Für `auth_<zahl>` ist
+der entsprechende AADSTS-Code in den Entra-Anmeldeprotokollen die maßgebliche Referenz.
 
 Für den Rückfall `KW_SSO_ENABLED=0` setzen und den App-Container neu erstellen. Lokale Benutzer,
 Ausnahmen und sonstige Mandantendaten bleiben erhalten. Datenbankmigration `0009` ergänzt nur

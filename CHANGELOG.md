@@ -8,6 +8,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 - Roadmap um eine geplante Defender-Sicherheitsübersicht für Helpdesk und Kunden-ISBs ergänzt;
   Quellenprüfung und Datenqualität vorgesehen. Kunden-ISBs erhalten direkten Zugang und
   Benachrichtigungen ausschließlich für ihren Mandanten; Entwicklung parallel zu Phase 7.
+- Phase 6.1 konkretisiert: ADR 0014 als Entwurf sowie Datenmodell-/Migrationsplan mit stabilen
+  Quellenreferenzen, nachvollziehbarer Zuordnung, Konflikterhalt und Prüffällen. Roadmap und
+  Dokumentationsindex verlinken den Plan; das additive Basisschema ist implementiert, seine
+  Befüllung und das bisherige Anwendungsverhalten bleiben noch unverändert.
 - Projektweite Dokumentationsprüfung: vollständiges Nutzerhandbuch, Datenmodell- und
   Audit-Referenz, Entwicklungsleitfaden und umfassendes Betriebshandbuch ergänzt. Automatische
   Prüfungen gleichen zusätzlich alle Webrouten, SQLAlchemy-Tabellen und statischen Audit-Codes mit
@@ -26,6 +30,13 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
   Prüfung je DC (Befund aus dem Abnahmelauf auf der Synology am 5. Nov. 2026).
 
 ### Geändert
+- Unvollständige stabile Entra-Quellreferenzen erzeugen eine sichtbare Laufwarnung und den Status
+  `partial`; ungültige IDs erscheinen nicht im Warntext.
+- HTTPS und Entra-SSO sind laut Niklas seit 11. November 2026 im Livebetrieb erledigt; Roadmap,
+  Betriebshandbuch und Known Issues führen sie nicht mehr als offene Deployment-Abnahmen.
+- Der Kopfbereich zeigt die Sitzung als kompaktes Benutzer-Badge und eine eigenständige
+  Abmeldeaktion mit Icon, Hover-/Tastaturfokus und responsivem Layout. Bei Entra-Anmeldung bleibt
+  die technische Objekt-ID im Tooltip, statt den sichtbaren Button zu verbreitern.
 - Kostenlose SKUs (u. a. `FLOW_FREE`, `POWER_BI_STANDARD`, `TEAMS_FREE`) zählen ohne eigene
   `sku_names.yaml` nicht mehr als Lizenz (vorher galt ohne Datei jede SKU als bezahlt). Gespeicherte
   Empfehlungen ändern sich mit der nächsten Auswertung.
@@ -47,12 +58,25 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
   `krbtgt` selbst bleibt (Referenzobjekt des DC-Checks).
 
 ### Behoben
+- Entra-SSO mit Zertifikat serialisiert die von MSAL als Bytes erzeugte Client-Assertion vor dem
+  Tokenrequest als ASCII-JWT. `httpx` hatte sie zuvor als wörtliches `b'…'` gesendet; Entra lehnte
+  den ansonsten erfolgreichen Authorization-Code-Flow mit `AADSTS50027` ab.
+- SSO-Fehler nach dem Entra-Callback unterscheiden nun sicher zwischen numerischem AADSTS-Code,
+  Signaturschlüsselabruf, Tokenvalidierung, leerem MSAL-Prozesscache und fehlgeschlagener
+  Token-Erneuerung. Externe Beschreibungstexte, Tokens und Kontoinhalte bleiben aus dem Log.
 - AD-Verbindung: `receive_timeout` war ein Float (60.0), ldap3 packt ihn per `struct.pack('LL', ...)`
   und brach beim Öffnen des Sockets mit `struct.error` ab. Der Wert ist jetzt ein int. Entdeckt im
   Abnahmelauf auf der Synology (KI-14); die Tests hatten immer einen int übergeben, jetzt prüft
   ein Test den Standardwert.
 
 ### Hinzugefügt
+- Neue Entra-Abrufe erfassen stabile Verzeichnis- und Konto-Referenzen idempotent und je Mandant;
+  historische Abrufe und AD-Konten werden nicht automatisch zugeordnet.
+- Phase 6.1, erstes Datenfundament: Migration `0010` ergänzt dauerhafte, mandantengebundene
+  Verzeichnis-Namensräume (`directory_source`) und Quellkontoreferenzen (`source_account`).
+  Eindeutigkeit und zusammengesetzte Fremdschlüssel verhindern doppelte beziehungsweise
+  mandantenfremde Referenzen. Die additive Migration verändert keine bestehenden Identitäten,
+  Ausnahmen oder Entscheidungen; Backfill und weitere Abrufintegration folgen separat.
 - Phase 5.3: externe verschlüsselte Sicherung über Restic (HTTPS-REST/S3 oder SFTP), standardmäßig
   deaktiviert. Konsistente DB-/Konfigurationspakete ohne Secrets, eigener Zeitplan, Zielstatus,
   Integritätsprüfung, Restore in ein neues Verzeichnis und ausdrücklich bestätigte Aufbewahrung.
