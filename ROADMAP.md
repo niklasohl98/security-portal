@@ -1,7 +1,7 @@
 # Entwicklungsroadmap: IAM und Lizenzmanagement
 
-Stand: 11. November 2026. Strategisches Ziel von Niklas: den Kontenwächter zu einer
-mandantenfähigen IAM- und Lizenzmanagementlösung entwickeln. Grundentscheidung:
+Stand: 1. Dezember 2026. Strategisches Ziel von Niklas: den Kontenwächter zu einer
+mandantenfähigen IAM-, Lizenzmanagement- und Security-Übersicht entwickeln. Grundentscheidung:
 [ADR 0009](docs/adr/0009-iam-und-lizenzmanagement.md).
 
 Diese Roadmap beschreibt geplante Lieferpakete. Den implementierten Stand beschreibt
@@ -17,6 +17,8 @@ Die Softchem-IT soll je Mandant beantworten können:
 - Welche Lizenzen sind vorhanden, zugewiesen und vertraglich gebunden; was kosten sie?
 - Welche Zugriffe und Lizenzen sind zu prüfen, weshalb und auf welcher Datenbasis?
 - Wer entscheidet über eine Maßnahme, bis wann und wie wird ihre Umsetzung nachgewiesen?
+- Welche sicherheitsrelevanten Defender-Vorfälle und Warnungen erfordern Aufmerksamkeit, und
+  wie aktuell und vollständig ist die Sicht auf den jeweiligen Mandanten?
 
 Der Ausbau beginnt mit Bestandsübersicht, Kosten und Governance: Verantwortlichkeiten,
 Prüfungen und dokumentierte Entscheidungen. Eine spätere aktive Verwaltung wird in Phase 10
@@ -26,8 +28,9 @@ Der gesonderte Mailversand nach ADR 0008 bleibt davon unberührt.
 
 Planungsrahmen:
 
-- Zunächst Microsoft 365 / Entra ID und On-Prem-AD, Pilot mit CG und CVH, Nutzer Softchem-IT.
-  Kundenportal und zusätzliche Anbieter werden bei konkretem Bedarf bewertet.
+- Zunächst Microsoft 365 / Entra ID, On-Prem-AD und Defender, Pilot mit CG und CVH.
+  Kunden-ISBs erhalten direkten Zugang und Benachrichtigungen ausschließlich für ihren eigenen
+  Mandanten; der Helpdesk erhält eine seiner Berechtigung entsprechende Übersicht.
 - Entra und AD bleiben führend für ihre Verzeichnisdaten. Das Tool führt eigene Preise,
   Vertragsdaten, Verantwortlichkeiten, Bewertungen und Entscheidungen mit Herkunftsnachweis.
 - Die bestehende 30-Tage-Regel bleibt bestehen. Zusätzliche IAM- und Lizenzregeln erhalten eigene,
@@ -72,9 +75,11 @@ P3 = bedarfsabhängige Erweiterung. Teilpakete stehen in ihrer vorgesehenen Reih
 | 9 Governance und Lebenszyklus | P2 | wiederkehrende Zugriffsprüfungen, Anträge und Eintritt/Wechsel/Austritt | Phasen 7 und 8, Verantwortliche und Rollen | geplant |
 | 10 Kontrollierte Ausführung | P3 | separat entscheidbarer Pilot für freigegebene Änderungen | Phase 9 und eigene Freigabe der neuen Produktgrenze | Entscheidungsoption |
 | 11 Integration und Skalierung | P3 | Schnittstellen und nach Bedarf verteilbarer Betrieb | gemessener Bedarf; kann vor Phase 10 erforderlich werden | bedarfsabhängig |
+| S Defender-Sicherheitsübersicht | P1, parallel zu Phase 7 | mandantenbezogene Lage für Helpdesk und Kunden-ISBs, mit direktem Zugang und Benachrichtigungen | Quellen-/Rechteprüfung, Betriebsschutz und sichere Mandantentrennung | beauftragt, Umfang zu konkretisieren |
 
 Phase 5 und die Entwicklung von Phase 6 können parallel vorbereitet werden. Zuerst wird
-Phase 7 produktisiert; Phase 8 verwendet dieselbe Datenbasis. Phase 10 ist keine Voraussetzung
+Phase 7 produktisiert; das Defender-Paket S wird parallel dazu entwickelt. Phase 8 verwendet
+dieselbe Datenbasis. Phase 10 ist keine Voraussetzung
 für eine nutzbare IAM-Governance- und Lizenzmanagementlösung. Ihre Nummerierung verpflichtet
 nicht zur Umsetzung. Vor mehreren Prozessen/Workern greift bereits Phase 11.
 
@@ -82,6 +87,49 @@ Kalendertermine und Aufwand werden je Lieferpaket nach Umfangsklärung und verf�
 geschätzt. Verbindliche Reihenfolge und überprüfbare Meilensteine gehen einer Terminprognose vor.
 Ein fester betrieblicher Termin besteht bereits: CG-Schlüsselausnahme **vor 1. Januar 2027**
 neu bewerten; tatsächliches Ausnahme-Enddatum und Zertifikatsablauf können früher liegen (KI-13).
+
+## Defender-Sicherheitsübersicht – neues Lieferpaket S
+
+**Ziel:** Helpdesk und Informationssicherheitsbeauftragte (ISBs) der Kunden erkennen pro
+Mandant schnell, wenn Handlungsbedarf besteht. Die Übersicht nutzt relevante Daten aus den
+Microsoft-Defender-Schnittstellen über Microsoft Graph; konkrete Datenquellen und Abdeckung
+werden vor der Umsetzung anhand der aktuellen Microsoft-Dokumentation und der vorhandenen
+Lizenzen geprüft. Das Paket ist geplant, nicht implementiert.
+
+1. **Daten und Anbindung:** Vorfälle und Warnungen einschließlich Schweregrad, Status,
+   Zeitpunkten und soweit verfügbar betroffenen Ressourcen erfassen; ergänzende Kennzahlen zum
+   Sicherheitsstatus nach fachlicher Relevanz und API-Verfügbarkeit auswählen. Für jede Quelle
+   Endpunkt, benötigte minimale Leserechte, Consent, Lizenzvoraussetzungen, Rate-Limits und
+   Datenumfang dokumentieren. Abrufe je Mandant und Quelle isolieren; Paginierung,
+   Wiederholungen und Aktualisierungen berücksichtigen.
+2. **Lagebild:** mandantenübergreifende Helpdesk-Übersicht und mandantenbezogene Detailansicht
+   mit priorisierten offenen Vorfällen, Filterung, Verlauf und Link zum jeweiligen Ursprung,
+   soweit verfügbar. Schweregrad, Quelle, letzte erfolgreiche Aktualisierung und erforderliche
+   nächste Schritte verständlich darstellen. Fehlende Berechtigungen, veraltete oder unvollständige
+   Daten und Abruffehler sichtbar machen; unbekannt ist nicht gleich sicher.
+3. **Aufmerksamkeit und Kommunikation:** neue oder wesentlich geänderte relevante Vorfälle
+   anhand noch festzulegender Kriterien sichtbar hervorheben und zeitnah benachrichtigen.
+   Empfänger, Kanal, Aktualisierungsintervall, Eskalation und Umgang mit Duplikaten oder
+   Alarmflut vor Umsetzung mit Helpdesk und ISBs festlegen. Ein Dashboard allein garantiert
+   keine sofortige Kenntnisnahme; Zustellung und Fehler der Benachrichtigung müssen erkennbar sein.
+4. **Zugang und Datenschutz:** Kunden-ISBs erhalten direkten Zugang und Benachrichtigungen
+   ausschließlich für ihren eigenen Mandanten. Mandanten- und Rollenberechtigungen müssen
+   serverseitig alle Ansichten, Detailzugriffe, Exporte und Benachrichtigungsempfänger schützen;
+   Authentifizierung, Audit und Tests gegen Fremdzugriff sind Voraussetzung. Der Helpdesk darf
+   nur auf die ihm ausdrücklich zugeordneten Mandanten zugreifen. Bestehende Softchem-Only-Annahmen
+   müssen für die Erweiterung angepasst werden. Datenminimierung, Aufbewahrung und Inhalte
+   ausgehender Benachrichtigungen festlegen.
+
+**Abnahme:** Pilot je vereinbartem Mandanten mit nachweisbarem Abgleich ausgewählter Vorfälle
+gegen die Quelle; neue und geänderte Vorfälle, Deduplizierung, Benachrichtigungsfehler,
+fehlende Rechte, Teilausfälle und veraltete Daten prüfen. Helpdesk und ISB beurteilen, ob
+Priorität und nächster Schritt verständlich sind; der Zielwert für die Zeit bis zur Anzeige und
+Benachrichtigung wird vorab vereinbart und gemessen. Tests müssen Zugriffe auf fremde Mandanten
+einschließlich Details, Exporten und Benachrichtigungen zuverlässig verhindern. Änderungen an Vorfällen oder Geräten in den
+Quellsystemen sind nicht Teil dieses Pakets.
+
+**Offen:** konkrete Datenfelder, Zeitvorgaben, Kommunikationswege und technische Ausgestaltung
+der Kundenzugänge. Betriebsschutz und Quellprüfung bleiben Voraussetzungen der Freigabe.
 
 ## 4. Phase 5 – Betriebsschutz abschließen
 
@@ -318,6 +366,8 @@ für alle anderen Mandanten nutzbar. Änderungen werden nicht ungeprüft auf die
    Jeweils ADR vor Umsetzung.
 4. **7.1:** nach dem Datenfundament zuerst das Lizenzcockpit liefern; anschließend Preise,
    Verträge und Optimierungskandidaten. IAM-Inventar und Governance folgen darauf.
+5. **S:** parallel zu Phase 7 Defender-Quellen, minimale Leserechte und den sicheren Kunden- und
+   Helpdesk-Zugang planen; anschließend Lagebild und Benachrichtigungen schrittweise liefern.
 
 Offene Voraussetzungen blockieren nur das abhängige Paket. Für Proxy/SSO/Backup entscheidet
 Niklas die Betriebsparameter; Entwicklung, Tests, Migration und Doku gehören zum jeweiligen

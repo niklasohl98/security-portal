@@ -21,6 +21,7 @@ Dieses Backlog ergänzt die Roadmap; „eingeplant“ bedeutet noch nicht umgese
 | Freigegebene Änderungen in Quellen | 10, ausschließlich Entscheidungsoption mit eigener Freigabe |
 | Lese-API für Skripte und Integrationen, Authentifizierung gesondert entwerfen | 11 (KI-27) |
 | Postgres, dauerhafte Jobs und prozessübergreifende Sperren | 11, bei belegtem Bedarf |
+| Defender-Lagebild und Benachrichtigungen für Helpdesk und Kunden-ISBs | Lieferpaket S, parallel zu Phase 7; Kunden-ISBs nur für eigenen Mandanten |
 
 ## Ergänzungen ohne feste Lieferzusage
 
@@ -35,12 +36,14 @@ Dieses Backlog ergänzt die Roadmap; „eingeplant“ bedeutet noch nicht umgese
 - Teams-Webhook als weiterer Benachrichtigungsweg (bisher nicht gewünscht).
 - Uvicorn-Startzeilen als JSON (`--log-config`), siehe KI-2.
 - Zertifikats-Login mit SHA-256-Fingerabdruck statt SHA-1 (KI-11); bei Connector-Pflege prüfen.
-- Kundenportal und weitere SaaS-/Verzeichnisanbieter: eigener Anwendungsfall und Scope vor Planung.
+- Kundenportal für die Defender-Übersicht: direkter ISB-Zugang ist beauftragt, die technische
+  Ausgestaltung folgt in Paket S; weitere Anbieter benötigen eigenen Anwendungsfall und Scope.
 
 ## Bewusst verworfen
 
-- **Rollenmodell mit Mandantensicht für Kunden:** Nur die Softchem-IT nutzt die Oberfläche
-  (2. Nov. 2026). Neu bewerten, falls Kunden Zugriff bekommen sollen.
+- **Rollenmodell mit Mandantensicht für Kunden:** bisher nur Softchem-IT als Nutzer vorgesehen
+  (2. Nov. 2026). Für die neue ISB-Zielgruppe ist ein direkter Zugang mit sicherer
+  Mandantentrennung inzwischen beauftragt.
 - **Schwellwert je Kontoart:** 30 Tage gelten für alles (2. Nov. 2026).
 - **Unbegleitete automatische Deaktivierung oder Löschung:** weiterhin ausgeschlossen.
   Kontrollierte aktive Verwaltung ist seit ADR 0009 eine spätere Entscheidungsoption;

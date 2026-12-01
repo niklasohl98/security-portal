@@ -5,6 +5,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 ## [Unreleased]
 
 ### Dokumentation
+- Roadmap um eine geplante Defender-Sicherheitsübersicht für Helpdesk und Kunden-ISBs ergänzt;
+  Quellenprüfung und Datenqualität vorgesehen. Kunden-ISBs erhalten direkten Zugang und
+  Benachrichtigungen ausschließlich für ihren Mandanten; Entwicklung parallel zu Phase 7.
 - Phase 6.1 konkretisiert: ADR 0014 als Entwurf sowie Datenmodell-/Migrationsplan mit stabilen
   Quellenreferenzen, nachvollziehbarer Zuordnung, Konflikterhalt und Prüffällen. Roadmap und
   Dokumentationsindex verlinken den Plan; das additive Basisschema ist implementiert, seine

@@ -41,7 +41,12 @@ Dieses ADR erweitert das Produktziel aus `docs/plan.md`. Es hebt den lesenden Zu
 bleiben für den vorhandenen Betrieb gültig; die dortige MVP-Planung wird durch die Roadmap
 ergänzt. Die vorhandene 30-Tage-Regel, Mandantentrennung und Secret-Verwaltung bleiben bestehen.
 
-Für Kundenportal, HR-Anbindung und zusätzliche Anbieter ist kein Umfang beschlossen.
+Ergänzung vom 1. Dezember 2026: Für die geplante Defender-Sicherheitsübersicht erhalten
+Kunden-ISBs direkten Zugang und Benachrichtigungen ausschließlich für ihren eigenen Mandanten;
+das Lieferpaket wird parallel zum Lizenzmanagement entwickelt. Die technische Umsetzung und
+Absicherung des Kundenzugangs sind vor Freigabe auszuarbeiten (siehe `ROADMAP.md`, Paket S).
+Diese Ergänzung ändert nicht die bisherige Umsetzung, in der nur Softchem-IT Zugang hat.
+Für HR-Anbindung und zusätzliche Anbieter ist kein Umfang beschlossen.
 Eine Infrastrukturänderung (z. B. Postgres/Worker) folgt belegtem Bedarf und eigenem ADR.
 
 ## Betrachtete Alternativen
